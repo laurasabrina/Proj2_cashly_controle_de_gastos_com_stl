@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 #include "Carteira.hpp"
@@ -23,24 +24,32 @@ void mostrarMenu() {
     cout << "Escolha uma opcao: ";
 }
 
-bool lerDouble(const string& texto, double& valor) {
+double lerDouble(const string& texto) {
     istringstream stream(texto);
+    double valor = 0.0;
     stream >> valor;
     if (stream.fail()) {
-        return false;
+        throw invalid_argument("Valor inválido!");
     }
     stream >> ws;
-    return stream.eof();
+    if (!stream.eof()) {
+        throw invalid_argument("Valor inválido!");
+    }
+    return valor;
 }
 
-bool lerInteiro(const string& texto, int& valor) {
+int lerInteiro(const string& texto) {
     istringstream stream(texto);
+    int valor = 0;
     stream >> valor;
     if (stream.fail()) {
-        return false;
+        throw invalid_argument("Número inválido!");
     }
     stream >> ws;
-    return stream.eof();
+    if (!stream.eof()) {
+        throw invalid_argument("Número inválido!");
+    }
+    return valor;
 }
 
 // Conta caracteres de verdade (não bytes): "Alimentação" tem 11 caracteres,
@@ -64,37 +73,45 @@ string nomeMes(int mes) {
     return nomes[mes - 1];
 }
 
-// Lê mês e ano e repete enquanto o valor não for válido. Devolve false se o
-// usuário responder "n" (ou se a entrada acabar) e aí a opção desiste.
+// Pede mês e ano separadamente, repetindo cada um até ser válido, como na
+// opção 03. Devolve false se a entrada acabar.
 bool lerMesAno(int& mes, int& ano) {
     while (true) {
-        string mesTexto;
-        string anoTexto;
-
         cout << "Digite o mês: ";
+        string mesTexto;
         getline(cin, mesTexto);
+        if (!cin) {
+            return false;
+        }
+        try {
+            mes = lerInteiro(mesTexto);
+            if (mes < 1 || mes > 12) {
+                throw invalid_argument("Mês inválido!");
+            }
+            break;
+        } catch (const exception&) {
+            cout << "Mês inválido!" << endl;
+        }
+    }
+
+    while (true) {
         cout << "Digite o ano: ";
+        string anoTexto;
         getline(cin, anoTexto);
         if (!cin) {
             return false;
         }
-
-        if (lerInteiro(mesTexto, mes) && lerInteiro(anoTexto, ano)
-                && mes >= 1 && mes <= 12 && ano >= 1) {
-            return true;
-        }
-
-        cout << "Opção inválida!" << endl;
-        cout << "Deseja digitar um valor válido? (s/n): ";
-        string resposta;
-        getline(cin, resposta);
-        if (!cin) {
-            return false;
-        }
-        if (resposta != "s" && resposta != "S") {
-            return false;
+        try {
+            ano = lerInteiro(anoTexto);
+            if (ano < 1) {
+                throw invalid_argument("Ano inválido!");
+            }
+            break;
+        } catch (const exception&) {
+            cout << "Ano inválido!" << endl;
         }
     }
+    return true;
 }
 
 // Mês e ano de uma data "DD/MM/AAAA" já validada pela Carteira.
@@ -152,14 +169,23 @@ void opcaoCadastrarCategoria(Carteira& carteira) {
         if (!cin) {
             return;
         }
-        if (lerDouble(limiteTexto, limite) && Carteira::limiteValido(limite)) {
+        try {
+            limite = lerDouble(limiteTexto);
+            if (!Carteira::limiteValido(limite)) {
+                throw invalid_argument("Limite inválido!");
+            }
             break;
+        } catch (const exception&) {
+            cout << "Limite inválido!" << endl;
         }
-        cout << "Limite inválido!" << endl;
     }
 
-    carteira.cadastrarCategoria(nome, limite);
-    cout << "Categoria cadastrada com sucesso!" << endl;
+    try {
+        carteira.cadastrarCategoria(nome, limite);
+        cout << "Categoria cadastrada com sucesso!" << endl;
+    } catch (const exception& e) {
+        cout << e.what() << endl;
+    }
 }
 
 void opcaoListarCategorias(Carteira& carteira) {
@@ -193,7 +219,7 @@ void opcaoRegistrarGasto(Carteira& carteira) {
                 return;
             }
             if (resposta == "n" || resposta == "N") {
-                cout << "Ate logo!" << endl;
+                cout << "Até logo!" << endl;
                 exit(0);
             }
         }
@@ -252,13 +278,17 @@ void opcaoRegistrarGasto(Carteira& carteira) {
         cout << "Categoria Inexistente!" << endl;
     }
 
-    carteira.registrarGasto(data, descricao, valorTexto, categoria);
-    cout << "Gasto registrado com o id " << carteira.ultimoId()
-         << "!" << endl;
-    if (carteira.acimaDoLimite(categoria, mesDaData(data),
-                               anoDaData(data))) {
-        mostrarAvisoEstouro(carteira, categoria, mesDaData(data),
-                            anoDaData(data));
+    try {
+        carteira.registrarGasto(data, descricao, valorTexto, categoria);
+        cout << "Gasto registrado com o id " << carteira.ultimoId()
+             << "!" << endl;
+        if (carteira.acimaDoLimite(categoria, mesDaData(data),
+                                   anoDaData(data))) {
+            mostrarAvisoEstouro(carteira, categoria, mesDaData(data),
+                                anoDaData(data));
+        }
+    } catch (const exception& e) {
+        cout << e.what() << endl;
     }
 }
 
@@ -427,14 +457,23 @@ void opcaoAlterarLimite(Carteira& carteira) {
         if (!cin) {
             return;
         }
-        if (lerDouble(limiteTexto, limite) && Carteira::limiteValido(limite)) {
+        try {
+            limite = lerDouble(limiteTexto);
+            if (!Carteira::limiteValido(limite)) {
+                throw invalid_argument("Limite inválido!");
+            }
             break;
+        } catch (const exception&) {
+            cout << "Limite inválido!" << endl;
         }
-        cout << "Limite inválido!" << endl;
     }
 
-    carteira.alterarLimite(nome, limite);
-    cout << "Limite alterado com sucesso!" << endl;
+    try {
+        carteira.alterarLimite(nome, limite);
+        cout << "Limite alterado com sucesso!" << endl;
+    } catch (const exception& e) {
+        cout << e.what() << endl;
+    }
 }
 
 void opcaoExcluirGasto(Carteira& carteira) {
@@ -442,23 +481,18 @@ void opcaoExcluirGasto(Carteira& carteira) {
 
     cout << "Digite o id do gasto: ";
     getline(cin, idTexto);
-
-    istringstream stream(idTexto);
-    int id = 0;
-    stream >> id;
-    if (stream.fail() || id <= 0) {
-        cout << "Nenhum gasto encontrado com esse id!" << endl;
-        return;
-    }
-    stream >> ws;
-    if (!stream.eof()) {
-        cout << "Nenhum gasto encontrado com esse id!" << endl;
+    if (!cin) {
         return;
     }
 
-    if (carteira.excluirGasto(id)) {
+    try {
+        int id = lerInteiro(idTexto);
+        if (id <= 0) {
+            throw invalid_argument("Nenhum gasto encontrado com esse id!");
+        }
+        carteira.excluirGasto(id);
         cout << "Gasto excluído com sucesso!" << endl;
-    } else {
+    } catch (const exception&) {
         cout << "Nenhum gasto encontrado com esse id!" << endl;
     }
 }
@@ -477,29 +511,33 @@ int main() {
             opcao = "0" + opcao;
         }
 
-        if (opcao == "01") {
-            opcaoCadastrarCategoria(carteira);
-        } else if (opcao == "02") {
-            opcaoListarCategorias(carteira);
-        } else if (opcao == "03") {
-            opcaoRegistrarGasto(carteira);
-        } else if (opcao == "04") {
-            opcaoListarGastos(carteira);
-        } else if (opcao == "05") {
-            opcaoTotalPorCategoria(carteira);
-        } else if (opcao == "06") {
-            opcaoMaioresGastos(carteira);
-        } else if (opcao == "07") {
-            opcaoVerificarLimites(carteira);
-        } else if (opcao == "08") {
-            opcaoAlterarLimite(carteira);
-        } else if (opcao == "09") {
-            opcaoExcluirGasto(carteira);
-        } else if (opcao == "00") {
-            cout << "Ate logo!" << endl;
-            break;
-        } else {
-            cout << "Opção inválida!" << endl;
+        try {
+            if (opcao == "01") {
+                opcaoCadastrarCategoria(carteira);
+            } else if (opcao == "02") {
+                opcaoListarCategorias(carteira);
+            } else if (opcao == "03") {
+                opcaoRegistrarGasto(carteira);
+            } else if (opcao == "04") {
+                opcaoListarGastos(carteira);
+            } else if (opcao == "05") {
+                opcaoTotalPorCategoria(carteira);
+            } else if (opcao == "06") {
+                opcaoMaioresGastos(carteira);
+            } else if (opcao == "07") {
+                opcaoVerificarLimites(carteira);
+            } else if (opcao == "08") {
+                opcaoAlterarLimite(carteira);
+            } else if (opcao == "09") {
+                opcaoExcluirGasto(carteira);
+            } else if (opcao == "00") {
+                cout << "Ate logo!" << endl;
+                break;
+            } else {
+                cout << "Opção inválida!" << endl;
+            }
+        } catch (const exception& e) {
+            cout << e.what() << endl;
         }
     }
 
