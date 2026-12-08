@@ -119,9 +119,24 @@ Lazer ---------------- R$ 0.00   (Limite: R$ 150.00)
 Transporte ----------- R$ 200.00 (Limite: R$ 200.00) 
 ```
 
-## Uso da STL (apenas para dos requisitos)
+## Uso da STL (apenas para os requisitos)
 
 - `map<string, Categoria>` guarda as categorias da carteira, com o nome normalizado como chave — impede duplicidade, permite buscar por nome e entrega a listagem em ordem alfabética; 
 - `set<string>` reúne, dentro do relatório da opção 06, os nomes das categorias que tiveram gasto no mês — não repete e sai em ordem alfabética; 
 - `sort` ordena os maiores gastos do mês usando o `operator<` do `Gasto`; 
 - `find` localiza o gasto a excluir usando o `operator==` do `Gasto`.
+
+## Evolução (unidade 3)
+### Arquivo
+- O que pedi à IA:
+- O que encontrei ao ler o código (ela fez o que eu pedi? algo veio
+diferente?):
+
+### Exceções
+- O que pedi à IA:
+- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):
+  
+### Revisão
+- O que a IA apontou, e os dois problemas que corrigi:
+- Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só
+acertou, uma coisa que ela errou):
