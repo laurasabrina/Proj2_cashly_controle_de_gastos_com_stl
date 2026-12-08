@@ -4,6 +4,7 @@
 #include <functional>
 #include <set>
 #include <sstream>
+#include <stdexcept>
 
 // Auxiliares que existem só neste arquivo: pegam o mês e o ano de uma
 // data "DD/MM/AAAA" (a data já passou pela dataValida no registro).
@@ -19,67 +20,77 @@ static int extrairAno(const string& data) {
 Carteira::Carteira() : proximoId(1) {
 }
 
-int Carteira::cadastrarCategoria(const string& nome, double limite) {
+void Carteira::cadastrarCategoria(const string& nome, double limite) {
     if (nome.empty()) {
-        return NOME_VAZIO;
+        throw invalid_argument("Nome de categoria vazio!");
     }
     if (!limiteValido(limite)) {
-        return LIMITE_INVALIDO;
+        throw invalid_argument("Limite inválido!");
     }
     string chave = Categoria::normalizar(nome);
     map<string, Categoria>::iterator it = categorias.find(chave);
     if (it != categorias.end()) {
-        return CATEGORIA_DUPLICADA;
+        throw invalid_argument("Categoria já cadastrada!");
     }
     categorias[chave] = Categoria(nome, limite);
-    return OK;
 }
 
 const map<string, Categoria>& Carteira::listarCategorias() const {
     return categorias;
 }
 
-int Carteira::registrarGasto(const string& data, const string& descricao,
-                             const string& valorTexto, const string& categoria) {
+void Carteira::registrarGasto(const string& data, const string& descricao,
+                              const string& valorTexto,
+                              const string& categoria) {
     string chave = Categoria::normalizar(categoria);
     map<string, Categoria>::iterator it = categorias.find(chave);
     if (it == categorias.end()) {
-        return CATEGORIA_INEXISTENTE;
+        throw invalid_argument("Categoria Inexistente!");
     }
     if (!descricaoValida(descricao)) {
-        return DESCRICAO_VAZIA;
+        throw invalid_argument("Descrição vazia!");
     }
     if (!Gasto::dataValida(data)) {
-        return DATA_INVALIDA;
+        throw invalid_argument("Data inválida!");
     }
 
     double valor = 0.0;
     if (!valorValido(valorTexto, valor)) {
-        return VALOR_INVALIDO;
+        throw invalid_argument("Valor inválido!");
     }
 
     Gasto gasto(proximoId, data, descricao, valor, it->second.getNome());
     gastos.push_back(gasto);
     proximoId++;
-    return OK;
 }
 
 const vector<Gasto>& Carteira::listarGastos() const {
     return gastos;
 }
 
-bool Carteira::excluirGasto(int id) {
+void Carteira::excluirGasto(int id) {
     Gasto procurado(id);
     vector<Gasto>::iterator it = find(gastos.begin(), gastos.end(), procurado);
     if (it == gastos.end()) {
-        return false;
+        throw invalid_argument("Nenhum gasto encontrado com esse id!");
     }
     gastos.erase(it);
-    return true;
 }
 
 int Carteira::ultimoId() const {
     return proximoId - 1;
+}
+
+int Carteira::getProximoId() const {
+    return proximoId;
+}
+
+void Carteira::carregarDados(const vector<Gasto>& gastosLidos,
+                             const map<string, Categoria>& categoriasLidas,
+                             int proximoIdLido) {
+    gastos = gastosLidos;
+    categorias = categoriasLidas;
+    proximoId = proximoIdLido;
 }
 
 map<string, double> Carteira::totaisDoMes(int mes, int ano) const {
@@ -159,17 +170,16 @@ bool Carteira::acimaDoLimite(const string& categoria, int mes,
     return total > it->second.getLimite();
 }
 
-int Carteira::alterarLimite(const string& nome, double novoLimite) {
+void Carteira::alterarLimite(const string& nome, double novoLimite) {
     if (!limiteValido(novoLimite)) {
-        return LIMITE_INVALIDO;
+        throw invalid_argument("Limite inválido!");
     }
     map<string, Categoria>::iterator it =
         categorias.find(Categoria::normalizar(nome));
     if (it == categorias.end()) {
-        return CATEGORIA_INEXISTENTE;
+        throw invalid_argument("Categoria Inexistente!");
     }
     it->second.setLimite(novoLimite);
-    return OK;
 }
 
 bool Carteira::categoriaExiste(const string& nome) const {
