@@ -1,7 +1,6 @@
-# Nome do sistema
+# Cashly
 
-Atividade da Unidade 3 de Linguagem de Programação I. Leia `ENUNCIADO.md`
-antes de começar.
+Atividade da Unidade 3 de Linguagem de Programação I. 
 
 A descrição completa está em `DESCRICAO.md`.
 
