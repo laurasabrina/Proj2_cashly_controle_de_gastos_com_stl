@@ -43,6 +43,9 @@ void Carteira::cadastrarCategoria(const string& nome, double limite) {
     if (nomeLimpo.empty()) {
         throw invalid_argument("Nome de categoria vazio!");
     }
+    if (nomeLimpo.find(';') != string::npos) {
+        throw invalid_argument("Nome de categoria inválido!");
+    }
     if (!limiteValido(limite)) {
         throw invalid_argument("Limite inválido!");
     }
