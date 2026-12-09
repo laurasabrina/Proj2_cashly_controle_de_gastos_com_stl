@@ -1,10 +1,10 @@
-#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 
+#include "Arquivo.hpp"
 #include "Carteira.hpp"
 
 using namespace std;
@@ -204,7 +204,7 @@ void opcaoListarCategorias(Carteira& carteira) {
     }
 }
 
-void opcaoRegistrarGasto(Carteira& carteira) {
+bool opcaoRegistrarGasto(Carteira& carteira) {
     if (carteira.listarCategorias().empty()) {
         cout << "Nenhuma categoria registrada" << endl;
         while (true) {
@@ -212,15 +212,15 @@ void opcaoRegistrarGasto(Carteira& carteira) {
             string resposta;
             getline(cin, resposta);
             if (!cin) {
-                return;
+                return false;
             }
             if (resposta == "s" || resposta == "S") {
                 opcaoCadastrarCategoria(carteira);
-                return;
+                return true;
             }
             if (resposta == "n" || resposta == "N") {
                 cout << "Até logo!" << endl;
-                exit(0);
+                return false;
             }
         }
     }
@@ -230,7 +230,7 @@ void opcaoRegistrarGasto(Carteira& carteira) {
         cout << "Digite a data: ";
         getline(cin, data);
         if (!cin) {
-            return;
+            return false;
         }
         if (Gasto::dataValida(data)) {
             break;
@@ -243,7 +243,7 @@ void opcaoRegistrarGasto(Carteira& carteira) {
         cout << "Digite a descrição: ";
         getline(cin, descricao);
         if (!cin) {
-            return;
+            return false;
         }
         if (Carteira::descricaoValida(descricao)) {
             break;
@@ -257,7 +257,7 @@ void opcaoRegistrarGasto(Carteira& carteira) {
         cout << "Digite o valor: ";
         getline(cin, valorTexto);
         if (!cin) {
-            return;
+            return false;
         }
         if (Carteira::valorValido(valorTexto, valor)) {
             break;
@@ -270,7 +270,7 @@ void opcaoRegistrarGasto(Carteira& carteira) {
         cout << "Digite a categoria: ";
         getline(cin, categoria);
         if (!cin) {
-            return;
+            return false;
         }
         if (carteira.categoriaExiste(categoria)) {
             break;
@@ -290,6 +290,8 @@ void opcaoRegistrarGasto(Carteira& carteira) {
     } catch (const exception& e) {
         cout << e.what() << endl;
     }
+
+    return true;
 }
 
 void opcaoListarGastos(Carteira& carteira) {
@@ -501,6 +503,12 @@ int main() {
     Carteira carteira;
     string opcao;
 
+    try {
+        Arquivo::carregar(carteira, "dados.txt");
+    } catch (const exception& e) {
+        cout << e.what() << endl;
+    }
+
     while (true) {
         mostrarMenu();
         getline(cin, opcao);
@@ -517,7 +525,9 @@ int main() {
             } else if (opcao == "02") {
                 opcaoListarCategorias(carteira);
             } else if (opcao == "03") {
-                opcaoRegistrarGasto(carteira);
+                if (!opcaoRegistrarGasto(carteira)) {
+                    break;
+                }
             } else if (opcao == "04") {
                 opcaoListarGastos(carteira);
             } else if (opcao == "05") {
@@ -531,7 +541,7 @@ int main() {
             } else if (opcao == "09") {
                 opcaoExcluirGasto(carteira);
             } else if (opcao == "00") {
-                cout << "Ate logo!" << endl;
+                cout << "Até logo!" << endl;
                 break;
             } else {
                 cout << "Opção inválida!" << endl;
@@ -539,6 +549,12 @@ int main() {
         } catch (const exception& e) {
             cout << e.what() << endl;
         }
+    }
+
+    try {
+        Arquivo::salvar(carteira, "dados.txt");
+    } catch (const exception& e) {
+        cout << e.what() << endl;
     }
 
     return 0;
