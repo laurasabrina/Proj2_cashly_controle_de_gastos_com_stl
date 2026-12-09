@@ -60,8 +60,12 @@ string Categoria::normalizar(const string& texto) {
                     saida += 'u';
                     break;
                 default:
+                    saida += c;
+                    saida += segundo;
                     break;
             }
+        } else {
+            saida += c;
         }
     }
     return saida;
