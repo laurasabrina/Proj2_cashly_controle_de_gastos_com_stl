@@ -31,6 +31,7 @@ for entrada in "$pasta"/*.in; do
     continue
   fi
 
+  rm -f dados.txt
   saida="$(./sistema < "$entrada")"
   if [ "$saida" == "$(cat "$esperado")" ]; then
     echo "OK    $nome"
@@ -42,6 +43,8 @@ for entrada in "$pasta"/*.in; do
     falhas=$((falhas + 1))
   fi
 done
+
+rm -f dados.txt
 
 echo
 echo "$((total - falhas)) de $total testes passaram."
