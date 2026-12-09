@@ -3,8 +3,7 @@
 Atividade da Unidade 3 de Linguagem de Programação I. Leia `ENUNCIADO.md`
 antes de começar.
 
-Uma frase dizendo o que o sistema faz. A descrição completa está em
-`DESCRICAO.md`.
+A descrição completa está em `DESCRICAO.md`.
 
 ## Arquivos
 
@@ -150,3 +149,42 @@ Transporte:
 ```
 
 *- Uma coisa que a IA sugeriu e você recusou, e por quê:* A IA tinha comprado minha ideia inicial de colocar um vector<Categorias>, mas depois de ler o plano que ela sugeriu, constatei que seria melhor usar um map<string, Categorias> pois evitaria alguns gargalos que o sistema poderia ter, como por exemplo, problemas com duplicidade, ordenação e afins. Por isso, solicitei a troca. Além disso, durante a implementação das etapas, constatei que ao realizar os testes com as entradas do usuário, o sistema, ao selecionar a opção 03 do menu, correspondente ao registro de gasto, permitia que o usuário inserisse todos os valores de todos os parâmetros ao invés de informar que não era possivel realizar o registro pq não havia nenhuma categoria cadastrada. A ideia seria alertar sobre o erro assim que ele enviasse o valor e não esperar para avisar o erro no final de toda a inserção.
+
+## Evolução (unidade 3)
+### Arquivo
+*- O que pedi à IA:* Pedi uma classe para cuidar do arquivo de texto, com um método para salvar e outro para carregar a `Carteira` em `dados.txt`.
+
+*- O que encontrei ao ler o código (ela fez o que eu pedi? algo veio diferente?):* A IA fez o que eu pedi e criou `Arquivo.hpp` e `Arquivo.cpp` com `salvar` e `carregar`. Alguns pontos que vieram diferentes do que eu pedi e mais tarde tive que corrigir foram em relação aos valores, na unidade 2 eu usava o `setprecision(2)`, isto é um número como `0.001` virava `0.00`e o arquivo era recusado ao carregar; outro ponto era que o sistema escrevia direto no `dados.txt`, então uma falha no meio podia estragar o arquivo. Depois ajustamos para salvar com mais precisão e escrever primeiro num `.tmp`,trocando só no final.
+
+### Exceções
+*- O que pedi à IA:* No sistema anterior eu usava um tratamento de erro diferente mas diferia do que a atividade solicitava, então, pedi para trocar as validações por exceções, usando `invalid_argument` nas classes, `runtime_error`no arquivo, com `try`/`catch`só na `main.cpp`.
+
+*- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):*  A `Carteira` lança `invalid_argument` quando o nome está vazio, o limite/valor/data é inválido, a categoria não existe ou o id não é encontrado. O `Arquivo` lança `runtime_error` quando não consegue salvar, ler ou o arquivo está inválido. O `main.cpp` trata com `try`/`catch` e mostra `e.what()`; nos laços de leitura ele repete a pergunta. Se o arquivo de dados estiver inválido, o programa mostra o erro e sai sem sobrescrever. O usuário vê mensagens como "Valor inválido!" e "Categoria Inexistente!", não o programa quebrando.
+  
+### Revisão
+*- O que a IA apontou, e os dois problemas que corrigi:* A IA apontou 14 problemas. Desse 14 corrigi o 1. Valor pequeno vira 0.00, quebra o carregamento e apaga os dados. Onde:
+```                                                                                                   
+     - src/Arquivo.cpp:36 grava o valor com setprecision(2).
+     - src/Arquivo.cpp:122 rejeita valor <= 0.0 ao carregar.
+     - Um gasto de 0.001 é aceito, mas salvo como 0.00. Na execução seguinte, carregar lança "Arquivo de dados inválido"; src/main.cpp:506-510 começa vazio e src/main.cpp:554-558 grava por cima.
+        Reproduzi: cadastrei 0.001, saí, abri de novo e perdi categoria e gasto.
+     - O mesmo arredondamento acontece com o limite em src/Arquivo.cpp:28.
+     - Sugestão: salvar com precisão suficiente (ex.: setprecision(15)) ou arredondar para 2 casas já no cadastro.
+```
+Além desse erro, corrigi também o 8. find(...)->second sem conferir. Onde:
+```
+     - src/main.cpp:132-135: achou e totais.find(...) são usados sem verificar end().
+     - src/main.cpp:350-353: categorias.find(...)->second.
+     - src/main.cpp:423-424: mesmo padrão.
+     - Hoje as invariantes fazem achar, mas se o arquivo for editado à mão ou a normalização mudar, é comportamento indefinido (pode quebrar).
+     - Sugestão: conferir != end() e lançar/tratar. 
+```
+
+*- Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só acertou, uma coisa que ela errou):* Um problema que a IA sugeriu e eu decidi não acatar foi em relação ao erro 4. Os testes estão falhando pelo texto de saída. Onde:
+```
+     - src/main.cpp:544 imprime "Até logo!" (com acento).
+     - testes/teste1.out:89, testes/teste2.out:129 e testes/teste3.out:97 esperam "Ate logo!" (sem acento).
+     - Resultado atual: 0 de 3 testes passaram.
+     - Sugestão: padronizar a mensagem no código ou nos .out.  
+```
+Não aceitei porquê achei que não seria necessário gastar a IA computacionalmente para tirar apenas um acento.
