@@ -65,6 +65,9 @@ bool Gasto::dataValida(const string& data) {
     int ano = (data[6] - '0') * 1000 + (data[7] - '0') * 100
             + (data[8] - '0') * 10 + (data[9] - '0');
 
+    if (ano < 1) {
+        return false;
+    }
     if (mes < 1 || mes > 12) {
         return false;
     }
