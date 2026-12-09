@@ -23,7 +23,11 @@ Uma frase dizendo o que o sistema faz. A descrição completa está em
 │   ├── teste2.in                                                          
 │   ├── teste2.out                                                         
 │   ├── teste3.in                                                          
-│   └── teste3.out                                                         
+│   ├── teste3.out   
+│   ├── teste4_entradas_invalidas.in                                                          
+│   ├── teste4_entradas_invalidas.out 
+│   ├── teste5_sem_arquivo.in                                                          
+│   └── teste5_sem_arquivo.out                                                       
 ├── include/                                                               
 │   ├── Arquivo.hpp                                                        
 │   ├── Carteira.hpp                                                       
