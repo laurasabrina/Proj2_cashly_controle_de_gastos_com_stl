@@ -12,6 +12,8 @@ if [ ! -d "$pasta" ]; then
   exit 1
 fi
 
+raiz="$(pwd)"
+
 # Compila tudo que estiver em src/, buscando os .hpp em include/.
 g++ -std=c++11 -Wall -Wextra src/*.cpp -Iinclude -o sistema || exit 1
 
@@ -31,8 +33,12 @@ for entrada in "$pasta"/*.in; do
     continue
   fi
 
-  rm -f dados.txt
-  saida="$(./sistema < "$entrada")"
+  tmp="$(mktemp -d)" || {
+    echo "Falha ao criar pasta temporaria."
+    exit 1
+  }
+  saida="$(cd "$tmp" && "$raiz/sistema" < "$raiz/$entrada")"
+  rm -rf "$tmp"
   if [ "$saida" == "$(cat "$esperado")" ]; then
     echo "OK    $nome"
   else
@@ -43,8 +49,6 @@ for entrada in "$pasta"/*.in; do
     falhas=$((falhas + 1))
   fi
 done
-
-rm -f dados.txt
 
 echo
 echo "$((total - falhas)) de $total testes passaram."
