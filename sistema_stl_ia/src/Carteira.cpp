@@ -17,22 +17,41 @@ static int extrairAno(const string& data) {
          + (data[8] - '0') * 10 + (data[9] - '0');
 }
 
+static bool espacoBranco(unsigned char c) {
+    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
+static string removerEspacos(const string& texto) {
+    string::size_type inicio = 0;
+    while (inicio < texto.size()
+           && espacoBranco(static_cast<unsigned char>(texto[inicio]))) {
+        inicio++;
+    }
+    string::size_type fim = texto.size();
+    while (fim > inicio
+           && espacoBranco(static_cast<unsigned char>(texto[fim - 1]))) {
+        fim--;
+    }
+    return texto.substr(inicio, fim - inicio);
+}
+
 Carteira::Carteira() : proximoId(1) {
 }
 
 void Carteira::cadastrarCategoria(const string& nome, double limite) {
-    if (nome.empty()) {
+    string nomeLimpo = removerEspacos(nome);
+    if (nomeLimpo.empty()) {
         throw invalid_argument("Nome de categoria vazio!");
     }
     if (!limiteValido(limite)) {
         throw invalid_argument("Limite inválido!");
     }
-    string chave = Categoria::normalizar(nome);
+    string chave = Categoria::normalizar(nomeLimpo);
     map<string, Categoria>::iterator it = categorias.find(chave);
     if (it != categorias.end()) {
         throw invalid_argument("Categoria já cadastrada!");
     }
-    categorias[chave] = Categoria(nome, limite);
+    categorias[chave] = Categoria(nomeLimpo, limite);
 }
 
 const map<string, Categoria>& Carteira::listarCategorias() const {
@@ -42,7 +61,7 @@ const map<string, Categoria>& Carteira::listarCategorias() const {
 void Carteira::registrarGasto(const string& data, const string& descricao,
                               const string& valorTexto,
                               const string& categoria) {
-    string chave = Categoria::normalizar(categoria);
+    string chave = Categoria::normalizar(removerEspacos(categoria));
     map<string, Categoria>::iterator it = categorias.find(chave);
     if (it == categorias.end()) {
         throw invalid_argument("Categoria Inexistente!");
@@ -59,7 +78,8 @@ void Carteira::registrarGasto(const string& data, const string& descricao,
         throw invalid_argument("Valor inválido!");
     }
 
-    Gasto gasto(proximoId, data, descricao, valor, it->second.getNome());
+    Gasto gasto(proximoId, data, removerEspacos(descricao), valor,
+                it->second.getNome());
     gastos.push_back(gasto);
     proximoId++;
 }
@@ -151,7 +171,7 @@ map<string, vector<Gasto> > Carteira::gastosDoMesPorCategoria(int mes,
 bool Carteira::acimaDoLimite(const string& categoria, int mes,
                              int ano) const {
     map<string, Categoria>::const_iterator it =
-        categorias.find(Categoria::normalizar(categoria));
+        categorias.find(Categoria::normalizar(removerEspacos(categoria)));
     if (it == categorias.end()) {
         return false;
     }
@@ -175,7 +195,7 @@ void Carteira::alterarLimite(const string& nome, double novoLimite) {
         throw invalid_argument("Limite inválido!");
     }
     map<string, Categoria>::iterator it =
-        categorias.find(Categoria::normalizar(nome));
+        categorias.find(Categoria::normalizar(removerEspacos(nome)));
     if (it == categorias.end()) {
         throw invalid_argument("Categoria Inexistente!");
     }
@@ -183,17 +203,18 @@ void Carteira::alterarLimite(const string& nome, double novoLimite) {
 }
 
 bool Carteira::categoriaExiste(const string& nome) const {
-    return categorias.find(Categoria::normalizar(nome)) != categorias.end();
+    return categorias.find(Categoria::normalizar(removerEspacos(nome)))
+           != categorias.end();
 }
 
 bool Carteira::descricaoValida(const string& descricao) {
-    return !descricao.empty();
+    return !removerEspacos(descricao).empty();
 }
 
 bool Carteira::valorValido(const string& valorTexto, double& valor) {
     istringstream stream(valorTexto);
     stream >> valor;
-    if (stream.fail() || valor <= 0.0) {
+    if (stream.fail() || !(valor > 0.0)) {
         return false;
     }
     stream >> ws;
