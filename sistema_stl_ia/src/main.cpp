@@ -179,6 +179,10 @@ void opcaoCadastrarCategoria(Carteira& carteira) {
             cout << "Nome de categoria vazio!" << endl;
             continue;
         }
+        if (nome.find(';') != string::npos) {
+            cout << "Nome de categoria inválido!" << endl;
+            continue;
+        }
         if (carteira.categoriaExiste(nome)) {
             cout << "Categoria já cadastrada!" << endl;
             continue;
@@ -543,6 +547,7 @@ int main() {
         Arquivo::carregar(carteira, "dados.txt");
     } catch (const exception& e) {
         cout << e.what() << endl;
+        return 1;
     }
 
     while (true) {
