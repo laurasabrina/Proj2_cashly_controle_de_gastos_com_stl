@@ -65,6 +65,22 @@ int contarCaracteres(const string& texto) {
     return total;
 }
 
+string removerEspacos(const string& texto) {
+    string::size_type inicio = 0;
+    while (inicio < texto.size()
+           && (texto[inicio] == ' ' || texto[inicio] == '\t'
+               || texto[inicio] == '\r' || texto[inicio] == '\n')) {
+        inicio++;
+    }
+    string::size_type fim = texto.size();
+    while (fim > inicio
+           && (texto[fim - 1] == ' ' || texto[fim - 1] == '\t'
+               || texto[fim - 1] == '\r' || texto[fim - 1] == '\n')) {
+        fim--;
+    }
+    return texto.substr(inicio, fim - inicio);
+}
+
 string nomeMes(int mes) {
     static const char* nomes[] = {"Janeiro", "Fevereiro", "Março", "Abril",
                                   "Maio", "Junho", "Julho", "Agosto",
@@ -131,8 +147,16 @@ void mostrarAvisoEstouro(Carteira& carteira, const string& categoria,
     const map<string, Categoria>& categorias = carteira.listarCategorias();
     map<string, Categoria>::const_iterator achou =
         categorias.find(Categoria::normalizar(categoria));
+    if (achou == categorias.end()) {
+        throw runtime_error("Categoria não encontrada");
+    }
     map<string, double> totais = carteira.totaisDoMes(mes, ano);
-    double total = totais.find(achou->second.getNome())->second;
+    map<string, double>::const_iterator totalIt =
+        totais.find(achou->second.getNome());
+    if (totalIt == totais.end()) {
+        throw runtime_error("Categoria não encontrada");
+    }
+    double total = totalIt->second;
     double limite = achou->second.getLimite();
 
     cout << fixed << setprecision(2);
@@ -150,6 +174,7 @@ void opcaoCadastrarCategoria(Carteira& carteira) {
         if (!cin) {
             return;
         }
+        nome = removerEspacos(nome);
         if (nome.empty()) {
             cout << "Nome de categoria vazio!" << endl;
             continue;
@@ -214,6 +239,7 @@ bool opcaoRegistrarGasto(Carteira& carteira) {
             if (!cin) {
                 return false;
             }
+            resposta = removerEspacos(resposta);
             if (resposta == "s" || resposta == "S") {
                 opcaoCadastrarCategoria(carteira);
                 return true;
@@ -245,6 +271,7 @@ bool opcaoRegistrarGasto(Carteira& carteira) {
         if (!cin) {
             return false;
         }
+        descricao = removerEspacos(descricao);
         if (Carteira::descricaoValida(descricao)) {
             break;
         }
@@ -272,6 +299,7 @@ bool opcaoRegistrarGasto(Carteira& carteira) {
         if (!cin) {
             return false;
         }
+        categoria = removerEspacos(categoria);
         if (carteira.categoriaExiste(categoria)) {
             break;
         }
@@ -349,6 +377,9 @@ void opcaoTotalPorCategoria(Carteira& carteira) {
 
         map<string, Categoria>::const_iterator achou =
             categorias.find(Categoria::normalizar(it->first));
+        if (achou == categorias.end()) {
+            throw runtime_error("Categoria não encontrada");
+        }
         cout << " R$ " << left << setw(7) << it->second << right
              << "(Limite: R$ " << achou->second.getLimite() << ")" << endl;
     }
@@ -420,8 +451,12 @@ void opcaoVerificarLimites(Carteira& carteira) {
     const map<string, Categoria>& categorias = carteira.listarCategorias();
     cout << fixed << setprecision(2);
     for (it = totais.begin(); it != totais.end(); ++it) {
-        double limite = categorias.find(Categoria::normalizar(it->first))
-                            ->second.getLimite();
+        map<string, Categoria>::const_iterator achou =
+            categorias.find(Categoria::normalizar(it->first));
+        if (achou == categorias.end()) {
+            throw runtime_error("Categoria não encontrada");
+        }
+        double limite = achou->second.getLimite();
         cout << it->first << " - Limite: R$ " << limite
              << " - Utilizado: R$ " << it->second
              << " - Disponível: R$ " << (limite - it->second) << endl;
@@ -445,6 +480,7 @@ void opcaoAlterarLimite(Carteira& carteira) {
         if (!cin) {
             return;
         }
+        nome = removerEspacos(nome);
         if (carteira.categoriaExiste(nome)) {
             break;
         }
