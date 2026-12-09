@@ -1,5 +1,6 @@
 #include "Arquivo.hpp"
 
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <map>
@@ -14,18 +15,20 @@
 using namespace std;
 
 void Arquivo::salvar(const Carteira& carteira, const string& nomeArquivo) {
-    ofstream arquivo(nomeArquivo.c_str());
+    string nomeTemporario = nomeArquivo + ".tmp";
+    ofstream arquivo(nomeTemporario.c_str());
     if (!arquivo) {
         throw runtime_error("Não foi possível salvar " + nomeArquivo);
     }
 
+    arquivo << setprecision(15);
     arquivo << "N;" << carteira.getProximoId() << "\n";
 
     const map<string, Categoria>& categorias = carteira.listarCategorias();
     map<string, Categoria>::const_iterator cat;
     for (cat = categorias.begin(); cat != categorias.end(); ++cat) {
         arquivo << "C;" << cat->second.getNome() << ";"
-                << fixed << setprecision(2) << cat->second.getLimite() << "\n";
+                << cat->second.getLimite() << "\n";
     }
 
     const vector<Gasto>& gastos = carteira.listarGastos();
@@ -33,12 +36,19 @@ void Arquivo::salvar(const Carteira& carteira, const string& nomeArquivo) {
         const Gasto& gasto = gastos[i];
         arquivo << "G;" << gasto.getId() << ";"
                 << gasto.getData() << ";"
-                << fixed << setprecision(2) << gasto.getValor() << ";"
+                << gasto.getValor() << ";"
                 << gasto.getCategoria() << ";"
                 << gasto.getDescricao() << "\n";
     }
 
+    arquivo.close();
     if (!arquivo) {
+        remove(nomeTemporario.c_str());
+        throw runtime_error("Não foi possível salvar " + nomeArquivo);
+    }
+
+    if (rename(nomeTemporario.c_str(), nomeArquivo.c_str()) != 0) {
+        remove(nomeTemporario.c_str());
         throw runtime_error("Não foi possível salvar " + nomeArquivo);
     }
 }
