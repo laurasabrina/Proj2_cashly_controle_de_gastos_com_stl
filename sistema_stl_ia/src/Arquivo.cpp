@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iomanip>
 #include <map>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -86,6 +87,9 @@ void Arquivo::carregar(Carteira& carteira, const string& nomeArquivo) {
             if (!leitor.eof()) {
                 throw runtime_error("Arquivo de dados inválido");
             }
+            if (campos.peek() != EOF) {
+                throw runtime_error("Arquivo de dados inválido");
+            }
             temContador = true;
         } else if (tag == "C") {
             string nome;
@@ -100,6 +104,9 @@ void Arquivo::carregar(Carteira& carteira, const string& nomeArquivo) {
             }
             leitor >> ws;
             if (!leitor.eof()) {
+                throw runtime_error("Arquivo de dados inválido");
+            }
+            if (campos.peek() != EOF) {
                 throw runtime_error("Arquivo de dados inválido");
             }
             categorias[Categoria::normalizar(nome)] = Categoria(nome, limite);
@@ -152,16 +159,28 @@ void Arquivo::carregar(Carteira& carteira, const string& nomeArquivo) {
         throw runtime_error("Não foi possível ler " + nomeArquivo);
     }
 
+    vector<Gasto> gastosCorrigidos;
+    set<int> idsLidos;
     int maiorId = 0;
     for (vector<Gasto>::size_type i = 0; i < gastos.size(); ++i) {
-        if (categorias.find(Categoria::normalizar(
-                                gastos[i].getCategoria())) == categorias.end()) {
+        const Gasto& gasto = gastos[i];
+        if (!idsLidos.insert(gasto.getId()).second) {
             throw runtime_error("Arquivo de dados inválido");
         }
-        if (gastos[i].getId() > maiorId) {
-            maiorId = gastos[i].getId();
+        map<string, Categoria>::const_iterator catIt =
+            categorias.find(Categoria::normalizar(gasto.getCategoria()));
+        if (catIt == categorias.end()) {
+            throw runtime_error("Arquivo de dados inválido");
+        }
+        gastosCorrigidos.push_back(Gasto(gasto.getId(), gasto.getData(),
+                                         gasto.getDescricao(),
+                                         gasto.getValor(),
+                                         catIt->second.getNome()));
+        if (gasto.getId() > maiorId) {
+            maiorId = gasto.getId();
         }
     }
+    gastos = gastosCorrigidos;
 
     if (!temContador || proximoId <= maiorId) {
         proximoId = maiorId + 1;
