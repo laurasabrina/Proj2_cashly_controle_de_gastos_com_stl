@@ -1,6 +1,6 @@
-# Cashly - controle de gastos com STL
+# Nome do sistema
 
-Atividade da Unidade 2 de Linguagem de Programação I. Leia `ENUNCIADO.md`
+Atividade da Unidade 3 de Linguagem de Programação I. Leia `ENUNCIADO.md`
 antes de começar.
 
 Uma frase dizendo o que o sistema faz. A descrição completa está em
@@ -9,32 +9,38 @@ Uma frase dizendo o que o sistema faz. A descrição completa está em
 ## Arquivos
 
 ```text
-.
-├── AGENTS.md       regras que a IA lê antes de cada pedido
-├── DESCRICAO.md    a descrição do sistema, escrita por você
-├── ENUNCIADO.md    a atividade
-├── PLANO.md        o plano feito com a IA (criado na etapa 3)
-├── README.md       este arquivo
-├── testes/         arquivos de entrada para testar
-|   ├── testar.sh        compila e roda os testes de uma pasta
-|   ├── teste1.in        testes das etapas 01 a 05 
-|   ├── teste1.out       testes das etapas 01 a 05
-|   ├── teste2.in        testes da etapa 06
-|   ├── teste2.out       testes da etapa 06
-|   ├── teste3.in        testes da etapa 07 
-|   └── teste3.out       testes da etapa 07
-├── include/        um .hpp por classe
-|   ├── Carteira.hpp     
-|   ├── Categoria.hpp    
-|   └── Gasto.hpp        
-└── src/            um .cpp por classe, mais a interface
-    ├── Carteira.hpp        
-    ├── Categoria.hpp    
-    ├── Gasto.hpp       
-    └── main.cpp       
+.                                                                          
+├── AGENTS.md       regras que a IA lê antes de cada pedido                
+├── DESCRICAO.md    a descrição do sistema, escrita por você               
+├── ENUNCIADO.md    a atividade                                            
+├── PLANO.md        o plano feito com a IA                                 
+├── README.md       este arquivo                                           
+├── dados.txt       dados salvos pelo programa (ignorado pelo Git)         
+├── testes/                                                                
+│   ├── testar.sh                                                          
+│   ├── teste1.in                                                          
+│   ├── teste1.out                                                         
+│   ├── teste2.in                                                          
+│   ├── teste2.out                                                         
+│   ├── teste3.in                                                          
+│   └── teste3.out                                                         
+├── include/                                                               
+│   ├── Arquivo.hpp                                                        
+│   ├── Carteira.hpp                                                       
+│   ├── Categoria.hpp                                                      
+│   └── Gasto.hpp                                                          
+└── src/                                                                   
+    ├── Arquivo.cpp                                                        
+    ├── Carteira.cpp                                                       
+    ├── Categoria.cpp                                                      
+    ├── Gasto.cpp                                                          
+    └── main.cpp   
 ```
 
 ## Compilar e executar
+
+O programa carrega `dados.txt` ao iniciar (se existir) e salva ao sair.    
+O arquivo fica na raiz do projeto e é ignorado pelo Git; para começar do zero, apague `dados.txt`.
 
 ```bash
 g++ -std=c++11 -Wall -Wextra src/*.cpp -Iinclude -o sistema
@@ -98,7 +104,7 @@ ele e não outro.
 
 Escreva com as suas palavras:
 
-*- Modelo usado:* Big Pickle
+*- Modelo usado:* Big Pickle (Unidade 2) e DeepSeek V4.1 Flash Free (Unidade 3)
 
 *- Um pedido que deu certo, e por que você acha que deu certo:* Solicitei que a IA criasse a etapa 7, referente as opções 07, 08 e o aviso de estouro. Deu certo porque além de ter uma descrição clara em PLANO.md e DESCRICAO.md, informei detalhes adicionais como: em Disponível, o saldo fica negativo quando o limite é ultrapassado; e, o aviso de estouro aparece embaixo da categoria. Ou seja, dei informações claras e exemplos de saída para que a IA não precisasse adivinhar.
 
